@@ -63,7 +63,11 @@
         "en": "companyM365"
       },
       "skills": [
-        "m365-mail"
+        "m365-mail",
+        "m365-files",
+        "m365-calendar",
+        "m365-tasks",
+        "m365-meetings"
       ]
     },
     {
