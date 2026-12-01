@@ -27,6 +27,8 @@ jobs:
     # The docs site (innFactory-AI/docs) renders every skill as a page. Building it against this
     # checkout catches docs-only mistakes (Markdown, frontmatter) before merge. A docs branch with the
     # same name as this PR's branch is used if it exists, so layout changes can be tested in both repos.
+    # The docs repo is private: needs the secret DOCS_TOKEN, a fine-grained token for innFactory-AI/docs
+    # with "Contents: read and write" (read for the checkout, write for repository_dispatch below).
     name: Build docs with this library
     needs: validate
     runs-on: ubuntu-latest
@@ -38,8 +40,13 @@ jobs:
         id: docs
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          GH_TOKEN: ${{ secrets.DOCS_TOKEN }}
         run: |
-          if git ls-remote --exit-code --heads https://github.com/innFactory-AI/docs.git "$BRANCH" >/dev/null; then
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret DOCS_TOKEN is missing (innFactory-AI/docs is private)."
+            exit 1
+          fi
+          if gh api "repos/innFactory-AI/docs/git/ref/heads/$BRANCH" --silent 2>/dev/null; then
             echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
           else
             echo "ref=main" >> "$GITHUB_OUTPUT"
@@ -48,6 +55,8 @@ jobs:
         with:
           repository: innFactory-AI/docs
           ref: ${{ steps.docs.outputs.ref }}
+          token: ${{ secrets.DOCS_TOKEN }}
+          persist-credentials: false
           path: docs
       - uses: actions/setup-node@v4
         with:
@@ -65,8 +74,7 @@ jobs:
 
   notify-docs:
     # Rebuild and redeploy the docs site so it always shows the skills from main.
-    # Needs the secret DOCS_DISPATCH_TOKEN: a fine-grained token for innFactory-AI/docs
-    # with "Contents: read and write" (required by the repository_dispatch API).
+    # Uses DOCS_TOKEN (see docs-build); repository_dispatch needs "Contents: read and write".
     name: Trigger docs deploy
     needs: docs-build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -74,7 +82,7 @@ jobs:
     steps:
       - name: Send repository_dispatch to innFactory-AI/docs
         env:
-          GH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
+          GH_TOKEN: ${{ secrets.DOCS_TOKEN }}
         run: |
           gh api repos/innFactory-AI/docs/dispatches \
             -f event_type=skills-updated \
