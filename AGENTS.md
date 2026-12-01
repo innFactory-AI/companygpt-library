@@ -135,7 +135,9 @@ and companyADMIN must support the new version first.
 4. Open a PR. CI (`.github/workflows/ci.yml`) validates and builds the docs site against your branch (and against a
    docs branch with the same name, if one exists).
 5. After merge to `main`, CI sends a `repository_dispatch` (`skills-updated`) to innFactory-AI/docs, which rebuilds
-   and deploys the site. That step needs the repo secret `DOCS_DISPATCH_TOKEN` (fine-grained token for
-   innFactory-AI/docs with "Contents: read and write").
+   and deploys the site.
+
+innFactory-AI/docs is private, so both the docs checkout and the dispatch use the repo secret `DOCS_TOKEN`
+(fine-grained token for innFactory-AI/docs with "Contents: read and write").
 
 Conventional commits, feature branches and PRs; never push to `main`.
