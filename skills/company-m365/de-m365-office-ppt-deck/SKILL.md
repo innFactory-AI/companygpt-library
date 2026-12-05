@@ -141,6 +141,13 @@ als empty_placeholder plus overlap gemeldet.
 Nicht verfügbar in PowerPoint über diese Tools: Diagramme, SmartArt,
 Animationen. Zahlenreihen werden zu kpis oder table, Beziehungen zu steps.
 
+Sprechernotizen kann das Add-in nicht eintragen (Office.js hat dafür keine
+Schnittstelle). Wünscht der Nutzer Notizen, schreibe sie im Chat je Folie
+(„Folie N: Titel“, darunter der Text) zum Kopieren in den Notizbereich. Soll
+eine NEUE Datei mit Notizen entstehen, erzeugt companyFILES sie
+(create_powerpoint mit notes je Folie), falls dieses Werkzeug im Chat
+verfügbar ist.
+
 ## Zahlenregeln
 
 Typo-Skala (fontSize in pt, nur setzen wo nötig — die Vorlage bringt ihre

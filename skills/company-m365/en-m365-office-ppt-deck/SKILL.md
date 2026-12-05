@@ -142,6 +142,12 @@ empty_placeholder plus overlap.
 Not available in PowerPoint through these tools: charts, SmartArt,
 animations. Number series become kpis or table, relationships become steps.
 
+The add-in cannot enter speaker notes (Office.js has no interface for them).
+If the user wants notes, write them in the chat per slide ("Slide N: Title",
+the text below it) to copy into the notes pane. If a NEW file with notes is
+wanted, companyFILES creates it (create_powerpoint with notes per slide), if
+that tool is available in the chat.
+
 ## Number rules
 
 Type scale (fontSize in pt, only set where needed — the template brings its
