@@ -63,7 +63,13 @@
         "en": "companyM365"
       },
       "skills": [
-        "m365-mail"
+        "m365-mail",
+        "m365-office-word-doc",
+        "m365-office-excel-report",
+        "m365-office-ppt-deck",
+        "m365-office-ppt-visuals",
+        "m365-office-outlook-mail",
+        "m365-office-meeting-recap"
       ]
     },
     {
