@@ -77,6 +77,10 @@ The agent picks a skill up when a request matches its `description`. Placeholder
 | Skill | DE | EN |
 | --- | --- | --- |
 | Outlook Mail · Outlook-Mail | [`de-m365-mail`](skills/company-m365/de-m365-mail/SKILL.md) | [`en-m365-mail`](skills/company-m365/en-m365-mail/SKILL.md) |
+| OneDrive & SharePoint · OneDrive & SharePoint | [`de-m365-files`](skills/company-m365/de-m365-files/SKILL.md) | [`en-m365-files`](skills/company-m365/en-m365-files/SKILL.md) |
+| Calendar · Kalender | [`de-m365-calendar`](skills/company-m365/de-m365-calendar/SKILL.md) | [`en-m365-calendar`](skills/company-m365/en-m365-calendar/SKILL.md) |
+| To Do & Planner · To Do & Planner | [`de-m365-tasks`](skills/company-m365/de-m365-tasks/SKILL.md) | [`en-m365-tasks`](skills/company-m365/en-m365-tasks/SKILL.md) |
+| Meetings & Minutes · Meetings & Protokolle | [`de-m365-meetings`](skills/company-m365/de-m365-meetings/SKILL.md) | [`en-m365-meetings`](skills/company-m365/en-m365-meetings/SKILL.md) |
 
 ### companyFILES
 
