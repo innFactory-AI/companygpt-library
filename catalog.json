@@ -67,7 +67,13 @@
         "m365-files",
         "m365-calendar",
         "m365-tasks",
-        "m365-meetings"
+        "m365-meetings",
+        "m365-office-word-doc",
+        "m365-office-excel-report",
+        "m365-office-ppt-deck",
+        "m365-office-ppt-visuals",
+        "m365-office-outlook-mail",
+        "m365-office-meeting-recap"
       ]
     },
     {
