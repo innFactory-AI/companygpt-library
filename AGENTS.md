@@ -21,6 +21,8 @@ agents/<locale>-<slug>.md                     # ready-made companyGPT agents (ag
 admin/model-labels/labels.yaml                # curated model labels (format v2) for companyADMIN, README.md explains them
 scripts/validate.mjs                          # `npm run validate`, runs in CI (label file v2: scripts/model-labels.mjs,
                                               # self-test `npm test`)
+.github/skills/update-model-labels/           # maintainer skill: fleet inventory + official sources per provider for
+                                              # labels.yaml (symlinked from .claude/skills/; never synced to tenants)
 ```
 
 - `<locale>` is `de` or `en`. **The locale is part of every name**, so both languages can live in one companyGPT:
@@ -93,7 +95,8 @@ Admin defaults for companyADMIN, each folder with a `README.md`. `admin/model-la
 holds a label and user-facing description per locale, the group, the menu recommendation, successors and aliases for
 every chat model deployed anywhere in the fleet. Tenants apply it through the companyADMIN label sync (hand copying in
 companyADMIN → Configuration → Labels is only the fallback). Keep the file path stable: tenants use it as their label
-source. A newly deployed chat model gets its entry in the same rollout; the README describes the format.
+source. A newly deployed chat model gets its entry in the same rollout; the README describes the format. To find
+missing models and their official descriptions, follow `.github/skills/update-model-labels/SKILL.md`.
 **Format changes:** the tenants' companyADMIN rejects unknown keys in the label file (the whole file, not just the
 entry). Use a new key here only after a companyADMIN version that knows it runs fleet-wide; otherwise bump `version`,
 and companyADMIN must support the new version first.

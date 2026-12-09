@@ -59,6 +59,13 @@ models:
       en: "Automatic model choice tuned for programming and development tasks"
 
   # OpenAI
+  - model: gpt-6-astra
+    group: openai
+    menu: featured
+    label: { de: GPT-6 Astra, en: GPT-6 Astra }
+    description:
+      de: "Stärkstes GPT: komplexes Programmieren, Recherche, Computersteuerung und Dokumente"
+      en: "Most capable GPT: complex coding, research, computer use and document creation"
   - model: gpt-6-luna
     group: openai
     menu: featured
@@ -76,18 +83,26 @@ models:
   - model: gpt-6-sol
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-6 Sol, en: GPT-6 Sol }
     description:
       de: "Komplexes Programmieren und mehrstufige, agentische Abläufe"
       en: "Complex coding and multi-step agentic workflows"
   - model: gpt-6.1-sol
     group: openai
-    menu: featured
+    menu: available
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-6.1 Sol, en: GPT-6.1 Sol }
     description:
-      de: "Stärkstes GPT: komplexes Programmieren, Computersteuerung und anspruchsvolle Facharbeit"
-      en: "Most capable GPT: complex coding, computer use and demanding professional work"
+      de: "Fast Astra-Niveau: komplexes Programmieren, Computersteuerung und Facharbeit"
+      en: "Near-Astra performance: complex coding, computer use and professional work"
+  - model: gpt-6.2-sol
+    group: openai
+    menu: featured
+    label: { de: GPT-6.2 Sol, en: GPT-6.2 Sol }
+    description:
+      de: "Vielseitiges GPT für den Arbeitsalltag, vom Programmieren bis zu Agenten-Aufgaben"
+      en: "Versatile GPT for everyday work, from coding to powering agents"
   - model: gpt-5.6-luna
     group: openai
     menu: available
@@ -107,7 +122,7 @@ models:
   - model: gpt-5.6-sol
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5.6 Sol, en: GPT-5.6 Sol }
     description:
       de: "Stärkste GPT-5.6-Stufe: komplexe Facharbeit und tiefgehende Analysen"
@@ -115,7 +130,7 @@ models:
   - model: gpt-5.4
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5.4, en: GPT-5.4 }
     description:
       de: "Starker Allrounder für Programmieren und Facharbeit"
@@ -131,7 +146,7 @@ models:
   - model: gpt-5.2
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5.2, en: GPT-5.2 }
     description:
       de: "Vorheriges Spitzenmodell für komplexe Facharbeit"
@@ -139,7 +154,7 @@ models:
   - model: gpt-5.2-codex
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5.2 Codex, en: GPT-5.2 Codex }
     description:
       de: "Spezialisiert auf lange, mehrstufige Programmieraufgaben"
@@ -147,7 +162,7 @@ models:
   - model: gpt-5.1
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5.1, en: GPT-5.1 }
     description:
       de: "Programmieren und mehrstufige Aufgaben mit einstellbarer Denktiefe"
@@ -163,7 +178,7 @@ models:
   - model: gpt-5
     group: openai
     menu: available
-    supersededBy: [gpt-6.1-sol]
+    supersededBy: [gpt-6.2-sol]
     label: { de: GPT-5, en: GPT-5 }
     description:
       de: "Reasoning-Modell für Programmieren, Analysen und mehrstufige Aufgaben"
@@ -243,6 +258,7 @@ models:
   - model: claude-opus-5-5
     group: anthropic
     menu: featured
+    aliases: [anthropic.claude-opus-5-5]
     label: { de: Claude Opus 5.5, en: Claude Opus 5.5 }
     description:
       de: "Lange Programmier- und Agenten-Aufgaben, komplexe Analysen und Wissensarbeit"
@@ -250,6 +266,7 @@ models:
   - model: claude-sonnet-5-5
     group: anthropic
     menu: featured
+    aliases: [anthropic.claude-sonnet-5-5]
     label: { de: Claude Sonnet 5.5, en: Claude Sonnet 5.5 }
     description:
       de: "Beste Balance aus Tempo und Intelligenz: Programmieren, Texte und Alltagsaufgaben"
@@ -257,6 +274,7 @@ models:
   - model: claude-haiku-5-5
     group: anthropic
     menu: featured
+    aliases: [anthropic.claude-haiku-5-5]
     label: { de: Claude Haiku 5.5, en: Claude Haiku 5.5 }
     description:
       de: "Schnellstes Claude-Modell: Zusammenfassungen, Klassifizierung und schnelle Aufgaben"
@@ -311,6 +329,22 @@ models:
     description:
       de: "Ältere Sonnet-Generation (4.x): Programmieren, lange Dokumente und Wissensarbeit"
       en: "Older Sonnet (4.x): coding, long documents and everyday knowledge work"
+  - model: claude-opus-4-5
+    group: anthropic
+    menu: available
+    supersededBy: [claude-opus-5-5]
+    label: { de: Claude Opus 4.5, en: Claude Opus 4.5 }
+    description:
+      de: "Ältere Opus-Generation (4.x): Programmieren, Agenten und Computersteuerung"
+      en: "Older Opus (4.x): coding, agents and computer use"
+  - model: claude-sonnet-4-5
+    group: anthropic
+    menu: available
+    supersededBy: [claude-sonnet-5-5]
+    label: { de: Claude Sonnet 4.5, en: Claude Sonnet 4.5 }
+    description:
+      de: "Ältere Sonnet-Generation (4.x): Agenten, Programmieren und Computersteuerung"
+      en: "Older Sonnet (4.x): agents, coding and computer use"
   - model: claude-haiku-4-5
     group: anthropic
     menu: available
@@ -322,24 +356,47 @@ models:
       en: "Older Haiku (4.x): fast answers for chat and simple tasks"
 
   # Google
+  - model: gemini-4-carbon
+    group: google
+    menu: featured
+    label: { de: Gemini 4 Carbon, en: Gemini 4 Carbon }
+    description:
+      de: "Stärkstes Gemini: komplexe Softwareentwicklung, Recherche und anspruchsvolle Facharbeit"
+      en: "Most powerful Gemini: complex software engineering, research and demanding professional work"
+  - model: gemini-4-neon
+    group: google
+    menu: featured
+    label: { de: Gemini 4 Neon, en: Gemini 4 Neon }
+    description:
+      de: "Fast Spitzenniveau mit kurzer Antwortzeit: Programmieren, mehrstufiges Denken, Agenten"
+      en: "Near-frontier quality at low latency: coding, multi-step reasoning and agents"
+  - model: gemini-4-hydrogen
+    group: google
+    menu: featured
+    label: { de: Gemini 4 Hydrogen, en: Gemini 4 Hydrogen }
+    description:
+      de: "Schnell und effizient: Programmieren im Alltag, Agenten, Tools, Bilder und Dokumente"
+      en: "Fast and efficient: everyday coding, agents, tool use, images and documents"
   - model: gemini-4-argon
     group: google
-    menu: featured
+    menu: available
+    supersededBy: [gemini-4-carbon]
     label: { de: Gemini 4 Argon, en: Gemini 4 Argon }
     description:
-      de: "Gemini-4-Reasoning-Modell für komplexe Analysen, Programmieren und sehr lange Dokumente"
-      en: "Gemini 4 reasoning model for complex analyses, coding and very long documents"
+      de: "Erstes Gemini-4-Modell für komplexe Analysen und Programmieren, abgelöst durch Carbon"
+      en: "First Gemini 4 model for complex analyses and coding, replaced by Carbon"
   - model: gemini-3.8-flash
     group: google
-    menu: featured
+    menu: available
+    supersededBy: [gemini-4-hydrogen]
     label: { de: Gemini 3.8 Flash, en: Gemini 3.8 Flash }
     description:
-      de: "Neuestes Flash: lange Programmieraufgaben, Agenten und mehrstufiges Denken"
-      en: "Newest Flash: long coding tasks, agents and multi-step reasoning"
+      de: "Vorherige Flash-Generation: Programmieren, Agenten und komplexe Abläufe"
+      en: "Previous-generation Flash: coding, agents and complex workflows"
   - model: gemini-3.7-flash
     group: google
     menu: available
-    supersededBy: [gemini-3.8-flash]
+    supersededBy: [gemini-4-hydrogen]
     label: { de: Gemini 3.7 Flash, en: Gemini 3.7 Flash }
     description:
       de: "Schnelles Alltagsmodell, zuverlässig bei mehrstufigen Aufgaben, Tools und Programmieren"
@@ -347,7 +404,7 @@ models:
   - model: gemini-3.6-flash
     group: google
     menu: available
-    supersededBy: [gemini-3.8-flash]
+    supersededBy: [gemini-4-hydrogen]
     label: { de: Gemini 3.6 Flash, en: Gemini 3.6 Flash }
     description:
       de: "Schneller Allrounder für Wissensarbeit, Programmieren, Bilder und Dokumente"
@@ -355,7 +412,7 @@ models:
   - model: gemini-3.5-flash
     group: google
     menu: available
-    supersededBy: [gemini-3.8-flash]
+    supersededBy: [gemini-4-hydrogen]
     label: { de: Gemini 3.5 Flash, en: Gemini 3.5 Flash }
     description:
       de: "Schnelles Modell mit nahezu Pro-Qualität für Agenten- und Programmieraufgaben"
@@ -378,7 +435,7 @@ models:
   - model: gemini-3.1-pro-preview
     group: google
     menu: available
-    supersededBy: [gemini-4-argon]
+    supersededBy: [gemini-4-carbon]
     label: { de: Gemini 3.1 Pro (Preview), en: Gemini 3.1 Pro (Preview) }
     description:
       de: "Reasoning-Modell für komplexe Analysen und Programmieren (Vorschau, kann sich ändern)"
@@ -408,9 +465,17 @@ models:
     description:
       de: "Starkes Bild- und Dokumentverständnis plus Text, gehostet in Deutschland"
       en: "Strong image and document understanding plus text, hosted in Germany"
-  - model: Qwen/Qwen3.6-27B
+  - model: Qwen/Qwen3.8-27B
     group: stackit
     menu: featured
+    label: { de: Qwen3.8 27B, en: Qwen3.8 27B }
+    description:
+      de: "Kompaktes Modell für Programmieren, Agenten-Aufgaben und Bilder, gehostet in Deutschland"
+      en: "Compact model for coding, agent tasks and images, hosted in Germany"
+  - model: Qwen/Qwen3.6-27B
+    group: stackit
+    menu: available
+    supersededBy: [Qwen/Qwen3.8-27B]
     label: { de: Qwen3.6 27B, en: Qwen3.6 27B }
     description:
       de: "Kompaktes Modell für Programmieren und technische Aufgaben, gehostet in Deutschland"
@@ -469,7 +534,8 @@ models:
       en: "Deeper web research for complex questions and follow-ups, with sources"
   - model: sonar-reasoning
     group: perplexity
-    menu: featured
+    menu: available
+    supersededBy: [sonar-reasoning-pro]
     label: { de: Sonar Reasoning, en: Sonar Reasoning }
     description:
       de: "Schrittweises Denken über Websuchergebnisse, mit Quellen"
@@ -490,7 +556,7 @@ models:
       en: "Exhaustive web research with a detailed report and sources; takes several minutes"
   - model: r1-1776
     group: perplexity
-    menu: featured
+    menu: available
     label: { de: R1 1776, en: R1 1776 }
     description:
       de: "Reasoning-Modell (DeepSeek-R1-Variante) ohne Websuche"

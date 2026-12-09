@@ -60,7 +60,7 @@ without knowing the model family. Where the provider publishes a short descripti
 
 `menu` says whether a model should be offered prominently in the picker:
 
-- `featured`: the newest generation of each model family (e.g. GPT-6.1 Sol, Claude Opus 5.5, Gemini 3.8 Flash)
+- `featured`: the newest generation of each model family (e.g. GPT-6.2 Sol, Claude Opus 5.5, Gemini 4 Hydrogen)
   and the `auto*` router entries.
 - `available` (default): older generations and everything else. They still work and keep their label; they are
   just not recommended for the menu.
@@ -70,9 +70,10 @@ When a new generation arrives, set it to `featured` and the model it replaces to
 ### Successors
 
 `supersededBy` lists the model(s) that replace an older one, normally the current `featured` model of the same
-family and tier (GPT-5.6 Sol → GPT-6.1 Sol, Claude Opus 4.8 → Claude Opus 5.5, Gemini 3.1 Pro (Preview) → Gemini 4
-Argon). Older GPT-5.x/4.x models point to the GPT-6 tier that fits their role: full and Codex models to Sol,
-chat-style and non-reasoning all-rounders to Terra, mini/nano and o3-mini to Luna. Entries must be model ids of this
+family and tier (GPT-6.1 Sol → GPT-6.2 Sol, Claude Opus 4.8 → Claude Opus 5.5, Gemini 4 Argon → Gemini 4 Carbon,
+Gemini 3.8 Flash → Gemini 4 Hydrogen). Older GPT-5.x/4.x models point to the GPT-6 tier that fits their role: full
+and Codex models to Sol, chat-style and non-reasoning all-rounders to Terra, mini/nano and o3-mini to Luna (not to
+Astra, the top tier only a few environments deploy). Entries must be model ids of this
 file (not aliases), and following them may never lead back to the same model. Models without a newer model of the
 same family in the file have no `supersededBy`.
 
@@ -147,16 +148,21 @@ validation, and companyADMIN rejects the file. The bucket `compangygpt-public-da
 
 ## Sources
 
-The descriptions are based on the providers' own model descriptions where they exist (as of 2026-11-16):
+The descriptions are based on the providers' own model descriptions (checked 2026-12-09). Where to find them per
+provider, and the full update procedure (which fleet models are missing, research, wording, PR), is the
+[`update-model-labels`](../../.github/skills/update-model-labels/SKILL.md) maintainer skill. Short version:
 
-- OpenAI: [model pages](https://developers.openai.com/api/docs/models); model router:
-  [Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-router)
-- Anthropic: [models overview](https://platform.claude.com/docs/en/models/overview) and the launch posts on
-  [anthropic.com/news](https://www.anthropic.com/news)
-- Google: [Vertex AI models](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models),
-  [AI Studio models](https://aistudio.google.com/docs/models)
-- Mistral: [docs.mistral.ai/models](https://docs.mistral.ai/models/mistral-large-3-25-12)
+- OpenAI: [per-model pages](https://developers.openai.com/api/docs/models) (`/api/docs/models/<id>.md`); Azure ids
+  and versions: [models sold directly by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure);
+  model router: [Microsoft Learn](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/model-router)
+- Anthropic: [models overview](https://platform.claude.com/docs/en/models/overview), older models:
+  [Bedrock model cards](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-anthropic.html)
+- Google: [AI Studio models](https://aistudio.google.com/docs/models),
+  [Vertex AI models](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models)
+- Mistral: per-model pages `https://docs.mistral.ai/models/<model>-<yy-mm>`
 - STACKIT: [available shared models](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/basics/available-shared-models)
-  and the model cards on Hugging Face
-- Perplexity: [Sonar models](https://docs.perplexity.ai/docs/sonar/models.md)
+  plus [release notes](https://docs.stackit.cloud/products/data-and-ai/ai-model-serving/release-notes/) and the model
+  cards on Hugging Face
+- Perplexity: [Sonar models](https://docs.perplexity.ai/docs/sonar/models/sonar-deep-research) and the
+  [changelog](https://docs.perplexity.ai/changelog/changelog)
 - `auto*`: the AI gateway's auto router (`innFactory/ai-gateway`, `docs/auto-router.md`)
