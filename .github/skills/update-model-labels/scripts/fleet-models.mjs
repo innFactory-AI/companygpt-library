@@ -3,13 +3,18 @@
 // and compares it with admin/model-labels/labels.yaml.
 //
 //   node .github/skills/update-model-labels/scripts/fleet-models.mjs [--fleet ../companyGPT,../companyGPT-Sovereign]
-//        [--ref origin/main] [--no-fetch] [--json]
+//        [--admin ../companyADMIN] [--ref origin/main] [--no-fetch] [--json]
 //
 // Reads the fleet repos with `git show <ref>:<path>`, so their working trees and branches stay untouched.
 // Sources per repo: env/**/config.tfvars and cluster.tfvars (models_openai, google_models, anthropic_models,
 // bedrock_aws_models, azure_models[].model_name, ai_gateway_*_models, model_id of vertex anthropic lists),
 // env/**/librechat.yaml (every `models:` block: `default:` lists and deployment maps) and the defaults of the same
 // variables in the root variables.tf. Non-chat models (images, speech, OCR, embeddings, routing) are filtered out.
+//
+// Also checks successors against companyADMIN (`--admin ../companyADMIN`, same ref): replaced models set to
+// "available" in tenants without their successor (the label sync never shows an available model, and hides a
+// featured one only where a successor is offered), and supersededBy vs the model upkeep chains
+// (src/data/model-upkeep.json).
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -156,8 +161,77 @@ const fleetCanon = new Set([...found.keys()].map(lookup).filter(Boolean));
 const unused = labels.models.map((e) => e.model).filter((m) => !fleetCanon.has(m));
 const onlyDefaults = (m) => [...found.get(m)].every((w) => w.endsWith('variables.tf default'));
 
+// Successor gaps: companyADMIN hides a `featured` model only where one of its successors is offered
+// (label-planner `successorOffered`); `available` models are never in the menu. A replaced model set to `available`
+// therefore drops out of the menu even in tenants that do not have the successor.
+const byModel = new Map(labels.models.map((e) => [e.model, e]));
+const tenantModels = new Map(); // "repo:tenant" -> Set of canonical ids
+for (const [m, wheres] of found) {
+	const c = lookup(m);
+	if (!c) continue;
+	for (const w of wheres) {
+		if (w.endsWith('variables.tf default')) continue;
+		if (!tenantModels.has(w)) tenantModels.set(w, new Set());
+		tenantModels.get(w).add(c);
+	}
+}
+const successorIn = (e, have, seen = new Set()) =>
+	(e.supersededBy ?? []).some((s) => {
+		if (seen.has(s)) return false;
+		seen.add(s);
+		return have.has(s) || (byModel.has(s) && successorIn(byModel.get(s), have, seen));
+	});
+const gaps = []; // { model, menu, tenants }
+for (const e of labels.models) {
+	if (!e.supersededBy?.length) continue;
+	const tenants = [...tenantModels].filter(([, have]) => have.has(e.model) && !successorIn(e, have)).map(([t]) => t);
+	if (tenants.length) gaps.push({ model: e.model, menu: e.menu ?? 'available', successors: e.supersededBy, tenants });
+}
+
+// Model upkeep (companyADMIN src/data/model-upkeep.json): chains oldest -> newest that move agents to a newer model.
+// Compare with supersededBy: same family, same direction.
+const adminRepo = resolve(opt('--admin', join(libRoot, '../companyADMIN')));
+let upkeep = null;
+try {
+	if (!args.includes('--no-fetch')) git(adminRepo, 'fetch', '-q', 'origin');
+	upkeep = {
+		ref: `companyADMIN@${git(adminRepo, 'rev-parse', '--short', ref).trim()}`,
+		table: JSON.parse(git(adminRepo, 'show', `${ref}:src/data/model-upkeep.json`)),
+	};
+} catch {
+	console.error(`warn: no model upkeep table (${adminRepo} ${ref}:src/data/model-upkeep.json), comparison skipped`);
+}
+const reach = (e, out = new Set()) => {
+	for (const x of e.supersededBy ?? [])
+		if (!out.has(x)) {
+			out.add(x);
+			if (byModel.has(x)) reach(byModel.get(x), out);
+		}
+	return out;
+};
+const upkeepDiffs = [];
+if (upkeep) {
+	for (const chain of upkeep.table.chains) {
+		const canon = chain.map((m) => lookup(m) ?? null);
+		canon.forEach((c, i) => {
+			if (!c) return;
+			const later = [...new Set(canon.slice(i + 1).filter((x) => x && x !== c))];
+			const e = byModel.get(c);
+			const sup = e.supersededBy ?? [];
+			if (!later.length) {
+				if (sup.length) upkeepDiffs.push({ model: c, labels: sup, upkeep: [], note: 'newest of its upkeep chain' });
+			} else if (![...reach(e)].some((s) => later.includes(s)))
+				upkeepDiffs.push({ model: c, labels: sup, upkeep: later, note: `upkeep moves agents to ${chain.at(-1)}` });
+		});
+	}
+	const inChains = new Set(upkeep.table.chains.flat().map((m) => lookup(m)).filter(Boolean));
+	for (const e of labels.models)
+		if (e.supersededBy?.length && !inChains.has(e.model))
+			upkeepDiffs.push({ model: e.model, labels: e.supersededBy, upkeep: null, note: 'not in any upkeep chain' });
+}
+
 if (asJson) {
-	const out = { repos, missing: {}, unusedLabels: unused };
+	const out = { repos, missing: {}, unusedLabels: unused, successorGaps: gaps, upkeep: upkeep?.ref ?? null, upkeepDiffs };
 	for (const m of missing) out.missing[m] = [...found.get(m)].sort();
 	console.log(JSON.stringify(out, null, 2));
 } else {
@@ -177,4 +251,27 @@ if (asJson) {
 		);
 	console.log(`\nLabelled but not deployed anywhere (${unused.length}; may stay until retired everywhere):`);
 	if (unused.length) console.log(`  ${unused.join(', ')}`);
+
+	const lost = gaps.filter((g) => g.menu !== 'featured');
+	const shown = gaps.filter((g) => g.menu === 'featured');
+	console.log(
+		`\nReplaced models set to "available" in tenants that have none of their successors (${lost.length}): these ` +
+			`tenants lose the model from the menu. Make it "featured" (companyADMIN hides it wherever a successor is ` +
+			`offered) unless the tenant has another current model of that family:`,
+	);
+	for (const g of lost) console.log(`  ${g.model} -> ${g.successors.join(', ')}: ${g.tenants.join(', ')}`);
+	if (shown.length)
+		console.log(
+			`  (ok: ${shown.length} featured replaced models stay in the menu of tenants without the successor: ` +
+				`${shown.map((g) => `${g.model} ${g.tenants.length}`).join(', ')})`,
+		);
+
+	if (upkeep) {
+		console.log(`\nsupersededBy vs companyADMIN model upkeep chains (${upkeep.ref}, ${upkeepDiffs.length} differences):`);
+		for (const d of upkeepDiffs)
+			console.log(
+				`  ${d.model}: labels -> ${d.labels.join(', ') || '(none)'}; ` +
+					`upkeep -> ${d.upkeep === null ? '(no chain)' : d.upkeep.join(', ') || '(newest)'} — ${d.note}`,
+			);
+	}
 }

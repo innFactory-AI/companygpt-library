@@ -18,7 +18,7 @@ node .github/skills/update-model-labels/scripts/fleet-models.mjs            # fe
 node .github/skills/update-model-labels/scripts/fleet-models.mjs --json     # machine-readable
 ```
 
-- Expects `../companyGPT` and `../companyGPT-Sovereign` next to this repo (`gh repo clone innFactory/companyGPT`,
+- Expects `../companyGPT`, `../companyGPT-Sovereign` and `../companyADMIN` next to this repo (`gh repo clone innFactory/companyGPT`,
   `gh repo clone innFactory/companyGPT-Sovereign`), or pass `--fleet <path>,<path>`. It reads `origin/main` with
   `git show`, so local branches and working trees stay untouched (`--ref` for another ref, `--no-fetch` offline).
 - What it reads per tenant (`env/**`): `config.tfvars` / `cluster.tfvars` (`models_openai`, `google_models`,
@@ -33,6 +33,15 @@ node .github/skills/update-model-labels/scripts/fleet-models.mjs --json     # ma
     every tenant overrides. No labels unless a tenant really serves them.
   - **Labelled but not deployed anywhere**: may stay (README: until no environment has them). Remove only when asked.
   - The tenant names in the output are for you; don't put customer names into labels, the README or the PR title.
+- **Replaced models set to "available" in tenants without their successors**: those tenants lose the model from
+  the menu. companyADMIN's label sync hides a `featured` model only where a successor is offered
+  (`src/services/label-planner.ts`, `successorOffered`) and never shows an `available` one, so make it `featured`
+  with `supersededBy` (README "Menu recommendation"). Ignore `test-migration`-style non-customer environments.
+- **supersededBy vs companyADMIN model upkeep chains** (`--admin ../companyADMIN`, reads
+  `src/data/model-upkeep.json` on the same ref): upkeep moves agents along chains oldest → newest. Our successors
+  should point the same way. Known, intended differences: older GPT-5.x/4.x (labels → Sol/Terra, upkeep → Luna).
+  A model with a successor here but "no chain" there is a gap in companyADMIN (agents stay on the old model): note it
+  in the PR as a companyADMIN follow-up, don't change this file for it.
 - Also look beyond the missing list: a new model often makes an existing entry the *previous* generation (featured →
   available + `supersededBy`), and providers deprecate models. The research below covers the existing featured
   entries of each family too.
@@ -70,9 +79,11 @@ Aggregators (OpenRouter, Vercel, benchmark blogs) rank high in search but are no
   "…, hosted in Germany" for STACKIT.
 - **Placement**: inside the provider's block, newest and strongest first; previous generations below.
 - **menu / supersededBy** (README "Menu recommendation", "Successors"): the newest model of each family and tier is
-  `featured`; the one it replaces becomes `available` with `supersededBy: [<new id>]`. Re-point older entries whose
-  `supersededBy` named the now-replaced model (e.g. everything that pointed at `gpt-6.1-sol` now points at
-  `gpt-6.2-sol`). A model the provider removed or deprecated, with no successor in the file, becomes `available`
+  `featured`; the one it replaces gets `supersededBy: [<new id>]` and becomes `available`, or stays `featured` while
+  any tenant has it without the successor (the script's gap list). Several generations of one family side by side
+  are chained like the upkeep table (Opus 4.6 → 4.7 → 4.8 → 5 → 5.5). Re-point older entries whose
+  `supersededBy` named the now-replaced model when they are not chained (e.g. older GPTs that pointed at
+  `gpt-6.1-sol` now point at `gpt-6.2-sol`). A model the provider removed or deprecated, with no successor in the file, becomes `available`
   without `supersededBy`.
 - **No new keys** in `labels.yaml`: the tenants' companyADMIN rejects the whole file on an unknown key (README "Format
   changes").
@@ -83,7 +94,7 @@ Aggregators (OpenRouter, Vercel, benchmark blogs) rank high in search but are no
 
 ```bash
 npm ci && npm run validate && npm test
-node .github/skills/update-model-labels/scripts/fleet-models.mjs --no-fetch   # "Missing … (0)"
+node .github/skills/update-model-labels/scripts/fleet-models.mjs --no-fetch   # "Missing … (0)", no "available" gaps
 ```
 
 ## 5. Pull request
