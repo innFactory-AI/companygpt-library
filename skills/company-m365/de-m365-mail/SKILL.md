@@ -1,6 +1,6 @@
 ---
 name: de-m365-mail
-description: Arbeitet über companyM365 mit dem Outlook-Postfach des Nutzers. Verwende diesen Skill, wenn der Nutzer E-Mails oder ihre Anhänge finden, lesen oder zusammenfassen, auf eine Mail antworten oder sie weiterleiten, eine neue E-Mail schreiben, eine Datei an eine Mail anhängen, den Posteingang sortieren (kennzeichnen, kategorisieren, verschieben, als gelesen markieren), Posteingangsregeln einrichten oder ein freigegebenes Postfach wie info@ oder support@ lesen möchte. Erstellt nur Entwürfe und versendet nie.
+description: Arbeitet über companyM365 mit dem Outlook-Postfach des Nutzers. Verwende diesen Skill, wenn der Nutzer E-Mails oder ihre Anhänge finden, lesen oder zusammenfassen, auf eine Mail antworten oder sie weiterleiten, eine neue E-Mail schreiben, eine Datei an eine Mail anhängen, den Posteingang sortieren (kennzeichnen, kategorisieren, verschieben, als gelesen markieren), Posteingangsregeln einrichten oder in einem freigegebenen Postfach wie info@ oder support@ lesen oder einen Entwurf anlegen möchte. Erstellt nur Entwürfe und versendet nie.
 ---
 
 # Outlook-Mail-Skill
@@ -79,7 +79,7 @@ Bei `librechat_original_unavailable` hat der Chat nur einen Textauszug der Datei
 
 Regeln können Mails nicht weiterleiten, umleiten oder löschen. Sag das, wenn der Nutzer danach fragt.
 
-### Freigegebene Postfächer (nur lesen)
+### Freigegebene Postfächer
 
 | Tool | Parameter |
 | --- | --- |
@@ -89,7 +89,13 @@ Regeln können Mails nicht weiterleiten, umleiten oder löschen. Sag das, wenn d
 | `search_shared_mailbox_emails` | `mailbox`, `query` (gleiche Regel: wörtliche Phrase), `top` |
 | `get_shared_mailbox_email` | `mailbox`, `id` |
 
-`mailbox` ist die Adresse (z. B. `support@example.com`). Kennst du sie nicht, rufe `list_shared_mailboxes` auf; fehlt ein genanntes Postfach dort, rufe es erneut mit der Adresse in `candidates` auf. Anhänge von Mails in freigegebenen Postfächern lassen sich nicht lesen: Gib dem Nutzer den `webLink`. Entwürfe und Sortieren gehen nur im eigenen Postfach des Nutzers.
+`mailbox` ist die Adresse (z. B. `support@example.com`). Kennst du sie nicht, rufe `list_shared_mailboxes` auf; fehlt ein genanntes Postfach dort, rufe es erneut mit der Adresse in `candidates` auf. Für Anhänge und Entwürfe im freigegebenen Postfach nimmst du die Tools oben mit dem optionalen Parameter `mailbox` (die Adresse des Postfachs):
+
+- `read_email_attachment` mit `mailbox` liest einen Anhang einer Mail aus `get_shared_mailbox_email`.
+- `create_reply_draft`, `create_forward_draft`, `create_email_draft`, `update_email_draft`, `delete_email_draft` und `attach_file_to_draft` mit `mailbox` legen den Entwurf im Ordner „Entwürfe“ **dieses Postfachs** an bzw. ändern ihn dort. Gib bei jedem weiteren Aufruf für diesen Entwurf dasselbe `mailbox` mit.
+- Antwortet der Nutzer auf eine Mail aus einem freigegebenen Postfach, schreib den Entwurf dort hinein, damit die Antwort vom Postfach kommt. Ohne `mailbox` landet er im eigenen Postfach des Nutzers.
+- Im Office-Add-in steht im Kontext eine Zeile „Postfach: … (Schreibrecht: ja|nein)“, wenn die geöffnete Mail zu einem anderen Postfach gehört. Bei „nein“ biete den Entwurf im eigenen Postfach an.
+- Sortieren (kennzeichnen, kategorisieren, verschieben) und Regeln gehen weiterhin nur im eigenen Postfach.
 
 ## Abläufe
 
@@ -131,7 +137,8 @@ Regeln können Mails nicht weiterleiten, umleiten oder löschen. Sag das, wenn d
 
 ## Fehler
 
-- `graph_consent_missing`: Der Tenant hat die Berechtigung für dieses Tool nicht erteilt (häufig bei Posteingangsregeln, Kategorien und freigegebenen Postfächern). Sag dem Nutzer, dass ein Admin die Zustimmung in companyM365 erteilen muss; die anderen Tools funktionieren weiter.
+- `graph_consent_missing`: Der Tenant hat die Berechtigung für dieses Tool nicht erteilt (häufig bei Posteingangsregeln, Kategorien und freigegebenen Postfächern; Entwürfe im freigegebenen Postfach brauchen `Mail.ReadWrite.Shared`). Sag dem Nutzer, dass ein Admin die Zustimmung in companyM365 erteilen muss; die anderen Tools funktionieren weiter.
+- `mailbox_access_denied`: Der Nutzer hat auf dieses Postfach nicht das nötige Recht (z. B. nur Lesezugriff). Sag das und biete an, den Entwurf im eigenen Postfach anzulegen.
 - `not_a_draft`: Die ID gehört zu einer gesendeten oder empfangenen Mail. Entwurfs-Tools arbeiten nur mit Entwürfen.
 - Ein Tool, das aus Microsoft Teams nicht erlaubt ist (z. B. Weiterleitungsentwürfe, Mails verschieben, Posteingangsregeln): Sag dem Nutzer, dass er das im companyGPT-Chat erledigen muss.
 

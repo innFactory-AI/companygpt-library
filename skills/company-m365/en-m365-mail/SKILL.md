@@ -1,6 +1,6 @@
 ---
 name: en-m365-mail
-description: Works with the user's Outlook mailbox through companyM365. Use it when the user wants to find, read or summarise e-mails or their attachments, reply to or forward a mail, write a new e-mail, attach a file to a mail, sort the inbox (flag, categorise, move, mark as read), set up inbox rules or read a shared mailbox such as info@ or support@. Creates drafts only and never sends.
+description: Works with the user's Outlook mailbox through companyM365. Use it when the user wants to find, read or summarise e-mails or their attachments, reply to or forward a mail, write a new e-mail, attach a file to a mail, sort the inbox (flag, categorise, move, mark as read), set up inbox rules or read or draft in a shared mailbox such as info@ or support@. Creates drafts only and never sends.
 ---
 
 # Outlook Mail Skill
@@ -79,7 +79,7 @@ On `librechat_original_unavailable` the chat only holds a text extract of the fi
 
 Rules cannot forward, redirect or delete mail. Say so if the user asks for that.
 
-### Shared Mailboxes (Read Only)
+### Shared Mailboxes
 
 | Tool | Parameters |
 | --- | --- |
@@ -89,7 +89,13 @@ Rules cannot forward, redirect or delete mail. Say so if the user asks for that.
 | `search_shared_mailbox_emails` | `mailbox`, `query` (same literal-phrase rule), `top` |
 | `get_shared_mailbox_email` | `mailbox`, `id` |
 
-`mailbox` is the address (e.g. `support@example.com`). If you do not know it, call `list_shared_mailboxes`; if a named mailbox is missing there, call it again with the address in `candidates`. Attachments of shared-mailbox mails cannot be read: give the user the `webLink`. Drafts and sorting work only in the user's own mailbox.
+`mailbox` is the address (e.g. `support@example.com`). If you do not know it, call `list_shared_mailboxes`; if a named mailbox is missing there, call it again with the address in `candidates`. For attachments and drafts in a shared mailbox, use the tools above with the optional `mailbox` parameter (the mailbox address):
+
+- `read_email_attachment` with `mailbox` reads an attachment of a mail from `get_shared_mailbox_email`.
+- `create_reply_draft`, `create_forward_draft`, `create_email_draft`, `update_email_draft`, `delete_email_draft` and `attach_file_to_draft` with `mailbox` create or change the draft in the Drafts folder **of that mailbox**. Pass the same `mailbox` on every later call for that draft.
+- When the user answers a mail from a shared mailbox, put the draft there so the reply comes from that mailbox. Without `mailbox` it lands in the user's own mailbox.
+- In the Office add-in the context carries a line "Postfach: … (Schreibrecht: ja|nein)" when the open mail belongs to another mailbox. On "nein" (no write access) offer the draft in the user's own mailbox.
+- Sorting (flag, categorise, move) and rules still work only in the user's own mailbox.
 
 ## Workflows
 
@@ -131,7 +137,8 @@ Rules cannot forward, redirect or delete mail. Say so if the user asks for that.
 
 ## Errors
 
-- `graph_consent_missing`: the tenant has not granted the permission this tool needs (common for inbox rules, categories and shared mailboxes). Tell the user an admin has to grant the consent in companyM365; the other tools keep working.
+- `graph_consent_missing`: the tenant has not granted the permission this tool needs (common for inbox rules, categories and shared mailboxes; drafts in a shared mailbox need `Mail.ReadWrite.Shared`). Tell the user an admin has to grant the consent in companyM365; the other tools keep working.
+- `mailbox_access_denied`: the user lacks the right on that mailbox (e.g. read-only access). Say so and offer to create the draft in the user's own mailbox.
 - `not_a_draft`: the id belongs to a sent or received mail. Draft tools only work on drafts.
 - A tool that is not allowed from Microsoft Teams (e.g. forward drafts, moving mail, inbox rules): tell the user to do this in the companyGPT chat.
 
